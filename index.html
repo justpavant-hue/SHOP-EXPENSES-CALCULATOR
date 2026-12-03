@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shop Expenses &amp; Spends Calculator</title>
+  <title>Shop Expenses</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -13,474 +12,224 @@
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
-    .wa-bubble-bg {
-      background-color: #efeae2;
-      background-image: radial-gradient(#d8d0c5 0.75px, transparent 0.75px);
-      background-size: 14px 14px;
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+<body class="bg-gradient-to-br from-indigo-50 via-pink-50 to-amber-50 text-slate-900 min-h-screen antialiased">
 
-  <!-- Top Navigation / Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+  <!-- Mobile-first single-page container -->
+  <div class="max-w-md mx-auto min-h-screen bg-white shadow-lg flex flex-col">
+
+    <!-- Colourful Gradient App Bar -->
+    <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+      <input
+        id="sheetTitle"
+        type="text"
+        value="Shop Expenses"
+        aria-label="App Title"
+        class="bg-transparent text-lg font-semibold text-white focus:outline-none border-b border-transparent focus:border-white/50 w-44 truncate"
+      />
+      <div class="flex items-center gap-3">
+        <!-- Save / Copy -->
+        <button id="copyWaBtn" type="button" title="Copy WhatsApp Text" aria-label="Copy WhatsApp Text" class="p-1.5 hover:bg-white/15 rounded-lg transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/>
           </svg>
-        </div>
-        <div class="min-w-0">
-          <input
-            id="sheetTitle"
-            type="text"
-            value="Shop Expenses &amp; Spends"
-            aria-label="Shop Expense Sheet Title"
-            class="text-base sm:text-lg font-bold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-emerald-500 focus:outline-none truncate max-w-[220px] sm:max-w-xs px-0.5 transition-colors"
-            placeholder="Shop Expense Sheet Title"
-          />
-          <p class="text-xs text-slate-500">Track shop spends, cash/UPI tally &amp; share on WhatsApp</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 flex-wrap">
-        <label for="currencySelect" class="sr-only">Currency</label>
-        <select
-          id="currencySelect"
-          class="text-sm font-medium bg-slate-100 hover:bg-slate-200/70 text-slate-800 rounded-lg px-2.5 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
-        >
-          <option value="INR" selected>₹ INR</option>
-          <option value="USD">$ USD</option>
-          <option value="EUR">€ EUR</option>
-          <option value="GBP">£ GBP</option>
-          <option value="AED">د.إ AED</option>
-        </select>
-
-        <button
-          id="exportCsvBtn"
-          type="button"
-          class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 transition-colors"
-          title="Download CSV"
-        >
-          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
-          </svg>
-          <span class="hidden sm:inline">Export CSV</span>
         </button>
 
-        <button
-          id="clearAllBtn"
-          type="button"
-          class="inline-flex items-center gap-1.5 text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg px-3 py-2 transition-colors"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        <!-- Share on WhatsApp -->
+        <a id="waShareTopLink" href="https://wa.me/" target="_blank" rel="noopener noreferrer" title="Share on WhatsApp" aria-label="Share on WhatsApp" class="p-1.5 hover:bg-white/15 rounded-lg transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/>
           </svg>
-          <span>Clear</span>
+        </a>
+
+        <!-- Clear All -->
+        <button id="clearAllBtn" type="button" title="Clear All" aria-label="Clear All" class="p-1.5 hover:bg-white/15 rounded-lg transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zm2.46-7.12l1.41-1.41L12 12.59l2.12-2.12 1.41 1.41L13.41 14l2.12 2.12-1.41 1.41L12 15.41l-2.12 2.12-1.41-1.41L10.59 14l-2.13-2.12zM15.5 4l-1-1h-5l-1 1H5v2h14V4z"/>
+          </svg>
         </button>
-      </div>
-    </div>
-  </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-
-    <!-- Summary KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Total Shop Spends -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Shop Spends</span>
-          <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <!-- More Menu -->
+        <div class="relative">
+          <button id="moreMenuBtn" type="button" title="More Options" aria-label="More Options" class="p-1.5 hover:bg-white/15 rounded-lg transition-colors">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
             </svg>
-          </span>
-        </div>
-        <div id="totalAmountDisplay" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">₹0.00</div>
-        <p id="itemCountDisplay" class="mt-1 text-xs text-slate-500">0 entries recorded</p>
-      </div>
-
-      <!-- Cash vs UPI / Bank -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Cash vs. UPI / Bank</span>
-          <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-          </span>
-        </div>
-        <div id="cashTotalDisplay" class="mt-2 text-xl font-bold text-indigo-600 tabular-nums">Cash: ₹0.00</div>
-        <p id="digitalTotalDisplay" class="mt-1 text-xs text-slate-500 tabular-nums">UPI/Bank: ₹0.00</p>
-      </div>
-
-      <!-- Budget Tracker -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Budget Limit</span>
-          <div class="flex items-center gap-1">
-            <span id="budgetCurrencySymbol" class="text-xs text-slate-400 font-medium">₹</span>
-            <input
-              id="budgetInput"
-              type="number"
-              min="0"
-              step="100"
-              placeholder="Set budget"
-              aria-label="Budget Limit"
-              class="w-24 text-right text-xs font-semibold text-slate-800 bg-slate-100 rounded-md px-2 py-1 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
+          </button>
+          <div id="moreMenuDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white text-black rounded-xl shadow-xl border border-neutral-200 py-1.5 z-40 text-sm">
+            <button id="exportCsvBtn" type="button" class="w-full text-left px-4 py-2 hover:bg-neutral-100">Export CSV</button>
+            <button id="loadSampleBtn" type="button" class="w-full text-left px-4 py-2 hover:bg-neutral-100">Load Sample Entries</button>
+            <button id="setWaPhoneBtn" type="button" class="w-full text-left px-4 py-2 hover:bg-neutral-100">Set WhatsApp Number</button>
           </div>
         </div>
-        <div id="budgetStatusDisplay" class="mt-2 text-lg font-bold text-slate-900 tabular-nums">No limit set</div>
-        <div class="mt-2 w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-          <div id="budgetProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
       </div>
+    </header>
 
-      <!-- Top Category -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Highest Category</span>
-          <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
-            </svg>
-          </span>
-        </div>
-        <div id="topCategoryDisplay" class="mt-2 text-lg font-bold text-slate-900 truncate">—</div>
-        <p id="topCategoryAmount" class="mt-1 text-xs text-slate-500">Add expenses to analyze</p>
+    <!-- Colourful Summary Block -->
+    <section class="px-4 pt-3.5 pb-3.5 space-y-2 text-[15px] bg-gradient-to-br from-indigo-50/80 via-purple-50/60 to-amber-50/70 border-b border-indigo-100">
+      <div class="flex items-center justify-between">
+        <span class="text-slate-600 font-medium">Date :</span>
+        <span id="headerDateDisplay" class="font-bold text-indigo-950">Thu, 3 Dec 26</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-slate-600 font-medium">Total Entries :</span>
+        <span id="totalCountDisplay" class="font-bold text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full text-xs tabular-nums">0</span>
+      </div>
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-600 font-medium">Cash / UPI Tally :</span>
+        <span id="modeTallyDisplay" class="font-semibold text-teal-700 tabular-nums">Cash ₹ 0 /- • UPI ₹ 0 /-</span>
+      </div>
+      <div class="flex items-center justify-between pt-0.5">
+        <span class="text-slate-700 font-semibold">Total Amount :</span>
+        <span id="grandTotalDisplay" class="text-xl font-extrabold text-indigo-700 tabular-nums">₹ 0 /-</span>
+      </div>
+      <div id="grandTotalWords" class="text-center font-semibold text-xs sm:text-sm text-amber-900 bg-amber-100/90 border border-amber-200 rounded-xl px-3 py-1.5">
+        Zero Rupees Only
       </div>
     </section>
 
-    <!-- Main 2-Column Workspace -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- Left Column: Add Expense + Expense List + Chart (7 cols) -->
-      <div class="lg:col-span-7 space-y-6">
-
-        <!-- Add / Edit Expense Form -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <h2 id="formHeading" class="text-base font-bold text-slate-900">Add Shop Spend</h2>
-            <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 underline">
-              Cancel Edit
-            </button>
-          </div>
-          <form id="expenseForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div class="sm:col-span-4">
-              <label for="descInput" class="block text-xs font-medium text-slate-600 mb-1">Item Name *</label>
-              <input
-                id="descInput"
-                type="text"
-                required
-                placeholder="e.g., Cool Drinks Stock, Auto Freight"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-            </div>
-
-            <div class="sm:col-span-3">
-              <label for="partyInput" class="block text-xs font-medium text-slate-600 mb-1">Party Name</label>
-              <input
-                id="partyInput"
-                type="text"
-                placeholder="e.g., Sri Sai Distributors"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-            </div>
-
-            <div class="sm:col-span-2">
-              <label for="amountInput" class="block text-xs font-medium text-slate-600 mb-1">Amount *</label>
-              <input
-                id="amountInput"
-                type="number"
-                step="0.01"
-                min="0.01"
-                required
-                placeholder="0.00"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums"
-              />
-            </div>
-
-            <div class="sm:col-span-3">
-              <label for="categoryInput" class="block text-xs font-medium text-slate-600 mb-1">Category</label>
-              <select
-                id="categoryInput"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              >
-                <option value="Stock & Purchases">📦 Stock &amp; Purchases</option>
-                <option value="Transport & Delivery">🚚 Transport &amp; Delivery</option>
-                <option value="Staff & Wages">👷 Staff &amp; Wages</option>
-                <option value="Shop Rent & Utilities">🏪 Shop Rent &amp; Utilities</option>
-                <option value="Maintenance & Repairs">🔧 Maintenance &amp; Repairs</option>
-                <option value="Packaging & Supplies">🛍️ Packaging &amp; Supplies</option>
-                <option value="Marketing & Misc">📢 Marketing &amp; Misc</option>
-                <option value="Other">📌 Other</option>
-              </select>
-            </div>
-
-            <div class="sm:col-span-3">
-              <label for="dateInput" class="block text-xs font-medium text-slate-600 mb-1">Date</label>
-              <input
-                id="dateInput"
-                type="date"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-            </div>
-
-            <div class="sm:col-span-3">
-              <label for="timeInput" class="block text-xs font-medium text-slate-600 mb-1">Time</label>
-              <input
-                id="timeInput"
-                type="time"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-            </div>
-
-            <div class="sm:col-span-3">
-              <label for="paymentModeInput" class="block text-xs font-medium text-slate-600 mb-1">Payment Mode</label>
-              <select
-                id="paymentModeInput"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              >
-                <option value="Cash">💵 Cash</option>
-                <option value="UPI">📱 UPI</option>
-                <option value="Bank / Card">🏦 Bank / Card</option>
-                <option value="Credit (Udhar)">📒 Credit (Udhar)</option>
-              </select>
-            </div>
-
-            <div class="sm:col-span-3 flex items-end">
-              <button
-                id="submitExpenseBtn"
-                type="submit"
-                class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm px-4 py-2.5 shadow-sm transition-all flex items-center justify-center gap-1.5"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                </svg>
-                <span id="submitBtnText">Add</span>
-              </button>
-            </div>
-          </form>
-        </section>
-
-        <!-- Expense List -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h2 class="text-base font-bold text-slate-900">Expense Timeline</h2>
-            <div class="flex flex-wrap items-center gap-2">
-              <input
-                id="searchInput"
-                type="search"
-                placeholder="Search items..."
-                aria-label="Search expenses"
-                class="text-xs rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 w-36 sm:w-44"
-              />
-              <select
-                id="filterCategorySelect"
-                aria-label="Filter by category"
-                class="text-xs rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              >
-                <option value="ALL">All Categories</option>
-                <option value="Stock & Purchases">Stock &amp; Purchases</option>
-                <option value="Transport & Delivery">Transport &amp; Delivery</option>
-                <option value="Staff & Wages">Staff &amp; Wages</option>
-                <option value="Shop Rent & Utilities">Shop Rent &amp; Utilities</option>
-                <option value="Maintenance & Repairs">Maintenance &amp; Repairs</option>
-                <option value="Packaging & Supplies">Packaging &amp; Supplies</option>
-                <option value="Marketing & Misc">Marketing &amp; Misc</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="expenseListContainer" class="divide-y divide-slate-100 max-h-[380px] overflow-y-auto pr-1">
-            <!-- Populated via JS -->
-          </div>
-        </section>
-
-        <!-- Category Breakdown Chart -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-bold text-slate-900">Category Breakdown</h2>
-            <span id="chartSubtitle" class="text-xs text-slate-500">Distribution by share</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-            <div class="sm:col-span-6 relative h-56">
-              <canvas id="categoryChart"></canvas>
-            </div>
-            <div id="categoryLegendList" class="sm:col-span-6 space-y-2 max-h-56 overflow-y-auto pr-1">
-              <!-- Populated via JS -->
-            </div>
-          </div>
-        </section>
-
-      </div>
-
-      <!-- Right Column: WhatsApp Sharing Studio (5 cols) -->
-      <aside class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <!-- WhatsApp Header -->
-          <div class="bg-[#075E54] text-white px-5 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-full bg-[#25D366] flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.313-4.984-4.359-5.141-4.563-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375s.406 0 .578.016c.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.156.328-.313.5-.156.172-.328.391-.469.516-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.406-.266.688-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/>
-                </svg>
-              </div>
-              <div>
-                <h2 class="text-base font-bold leading-tight">WhatsApp Share Preview</h2>
-                <p class="text-xs text-emerald-100">Ready-to-send formatted summary</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Options Bar -->
-          <div class="p-4 border-b border-slate-100 space-y-3 bg-slate-50/70">
-            <div>
-              <label for="waPhoneInput" class="block text-xs font-medium text-slate-600 mb-1">
-                Recipient WhatsApp Number (optional)
-              </label>
-              <input
-                id="waPhoneInput"
-                type="tel"
-                placeholder="e.g., +91 9876543210 (leave blank to pick chat)"
-                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-            </div>
-
-            <div class="flex flex-wrap gap-x-4 gap-y-2 pt-1">
-              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                <input id="optIncludeItems" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-                <span>Itemized list</span>
-              </label>
-              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                <input id="optIncludeCategories" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-                <span>Category totals</span>
-              </label>
-              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                <input id="optIncludeTimeline" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-                <span>Time &amp; Party</span>
-              </label>
-              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
-                <input id="optIncludeBudget" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-                <span>Budget status</span>
-              </label>
-            </div>
-          </div>
-
-          <!-- Live Chat Bubble Preview -->
-          <div class="wa-bubble-bg p-4">
-            <div class="bg-white rounded-2xl rounded-tl-sm p-3.5 shadow-sm border border-black/5 max-h-[320px] overflow-y-auto">
-              <pre id="waPreviewText" class="whitespace-pre-wrap font-sans text-xs sm:text-[13px] leading-relaxed text-slate-800 break-words"></pre>
-              <div class="mt-2 flex items-center justify-end gap-1 text-[10px] text-slate-400">
-                <span id="waTimeStamp">11:20 AM</span>
-                <svg class="w-3.5 h-3.5 text-sky-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7M11 13l4 4L23 7" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="p-4 bg-white border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
-            <a
-              id="waShareLink"
-              href="https://wa.me/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold text-sm px-4 py-3 shadow-sm transition-colors"
-            >
-              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2z"/>
-              </svg>
-              <span>Share on WhatsApp</span>
-            </a>
-            <button
-              id="copyWaBtn"
-              type="button"
-              class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm px-4 py-3 transition-colors"
-            >
-              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-              <span>Copy Text</span>
-            </button>
-          </div>
-        </div>
-      </aside>
-    </div>
-  </main>
-
-  <!-- In-page Confirmation Modal (Clear All) -->
-  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-          </svg>
+    <!-- Quick Inline Add Form -->
+    <form id="expenseForm" class="px-4 pb-3 space-y-2.5 pt-3 bg-white">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="itemInput" class="block text-[11px] font-semibold text-indigo-600">Item Name *</label>
+          <input
+            id="itemInput"
+            type="text"
+            required
+            placeholder="e.g., Cool Drinks"
+            class="w-full border-b-2 border-indigo-200 focus:border-indigo-600 py-1 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none bg-transparent"
+          />
         </div>
         <div>
-          <h3 class="text-base font-bold text-slate-900">Clear all expenses?</h3>
-          <p class="mt-1 text-sm text-slate-600">This removes all recorded items from your current list. You can also load sample data again anytime.</p>
+          <label for="partyInput" class="block text-[11px] font-semibold text-purple-600">Party Name</label>
+          <input
+            id="partyInput"
+            type="text"
+            placeholder="e.g., Sri Sai Dist."
+            class="w-full border-b-2 border-purple-200 focus:border-purple-600 py-1 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none bg-transparent"
+          />
         </div>
       </div>
-      <div class="flex items-center justify-end gap-2">
-        <button id="modalCancelBtn" type="button" class="px-3.5 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
-          Cancel
-        </button>
-        <button id="modalConfirmClearBtn" type="button" class="px-3.5 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors">
-          Clear All
-        </button>
+
+      <div class="grid grid-cols-12 gap-3 items-end">
+        <div class="col-span-4">
+          <label for="modeInput" class="block text-[11px] font-semibold text-teal-600">Mode</label>
+          <select
+            id="modeInput"
+            class="w-full border-b-2 border-teal-200 focus:border-teal-600 py-1 text-sm font-medium text-slate-900 focus:outline-none bg-transparent"
+          >
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Bank">Bank</option>
+            <option value="Credit">Credit</option>
+          </select>
+        </div>
+        <div class="col-span-5">
+          <label for="amountInput" class="block text-[11px] font-semibold text-pink-600">Amount *</label>
+          <input
+            id="amountInput"
+            type="number"
+            step="0.01"
+            min="0.01"
+            required
+            placeholder="0"
+            class="w-full border-b-2 border-pink-200 focus:border-pink-600 py-1 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none bg-transparent tabular-nums"
+          />
+        </div>
+        <div class="col-span-3">
+          <button
+            id="submitBtn"
+            type="submit"
+            class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-semibold py-2 rounded-xl shadow-sm transition-all"
+          >
+            + Add
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Colourful Table Header Bar (no Time column) -->
+    <div class="mx-4 bg-gradient-to-r from-teal-500 to-emerald-500 text-white px-3 py-2 rounded-t-xl grid grid-cols-12 text-xs font-semibold tracking-wide shadow-xs">
+      <div class="col-span-6">Item &amp; Party</div>
+      <div class="col-span-3 text-center">Mode</div>
+      <div class="col-span-3 text-right">Amount</div>
+    </div>
+
+    <!-- Expense Rows (clean single-page list) -->
+    <div id="expenseList" class="mx-4 divide-y divide-neutral-200 flex-1 overflow-y-auto pb-20">
+      <!-- Populated via JS -->
+    </div>
+
+    <!-- Bottom Sticky WhatsApp Share Bar -->
+    <div class="sticky bottom-0 bg-white border-t border-neutral-200 px-4 py-3 flex items-center gap-2">
+      <a
+        id="waShareBottomLink"
+        href="https://wa.me/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex-1 bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold text-sm py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
+      >
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2z"/>
+        </svg>
+        <span>Share on WhatsApp</span>
+      </a>
+      <button
+        id="copyBottomBtn"
+        type="button"
+        class="bg-neutral-100 hover:bg-neutral-200 text-black font-semibold text-sm py-2.5 px-4 rounded-xl transition-colors"
+      >
+        Copy
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Clear Confirmation Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl space-y-4">
+      <h3 class="text-base font-bold text-black">Clear all entries?</h3>
+      <p class="text-sm text-neutral-600">This will remove all shop expenses from this page.</p>
+      <div class="flex justify-end gap-2">
+        <button id="modalCancelBtn" type="button" class="px-3.5 py-2 text-sm font-medium bg-neutral-100 hover:bg-neutral-200 rounded-xl">Cancel</button>
+        <button id="modalConfirmClearBtn" type="button" class="px-3.5 py-2 text-sm font-semibold text-white bg-black hover:bg-neutral-800 rounded-xl">Clear</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 transition-all duration-200 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg">
-    Copied!
+  <!-- WhatsApp Phone Modal -->
+  <div id="phoneModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl space-y-4">
+      <h3 class="text-base font-bold text-black">Recipient WhatsApp Number</h3>
+      <input
+        id="waPhoneInput"
+        type="tel"
+        placeholder="e.g., +91 9876543210"
+        class="w-full border-b-2 border-neutral-300 focus:border-black py-1.5 text-sm focus:outline-none"
+      />
+      <p class="text-xs text-neutral-500">Leave blank to pick a contact in WhatsApp.</p>
+      <div class="flex justify-end gap-2">
+        <button id="phoneCancelBtn" type="button" class="px-3.5 py-2 text-sm font-medium bg-neutral-100 hover:bg-neutral-200 rounded-xl">Cancel</button>
+        <button id="phoneSaveBtn" type="button" class="px-3.5 py-2 text-sm font-semibold text-white bg-black hover:bg-neutral-800 rounded-xl">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200 bg-black text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg">
+    Done
   </div>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'shop_expenses_calc_wa_v2';
-
-      const CURRENCY_META = {
-        INR: { symbol: '₹', locale: 'en-IN' },
-        USD: { symbol: '$', locale: 'en-US' },
-        EUR: { symbol: '€', locale: 'de-DE' },
-        GBP: { symbol: '£', locale: 'en-GB' },
-        AED: { symbol: 'د.إ', locale: 'en-AE' }
-      };
-
-      const CATEGORY_META = {
-        'Stock & Purchases':     { emoji: '📦', color: '#10b981' },
-        'Transport & Delivery':  { emoji: '🚚', color: '#3b82f6' },
-        'Staff & Wages':         { emoji: '👷', color: '#8b5cf6' },
-        'Shop Rent & Utilities': { emoji: '🏪', color: '#f59e0b' },
-        'Maintenance & Repairs': { emoji: '🔧', color: '#ec4899' },
-        'Packaging & Supplies':  { emoji: '🛍️', color: '#06b6d4' },
-        'Marketing & Misc':      { emoji: '📢', color: '#6366f1' },
-        'Other':                 { emoji: '📌', color: '#64748b' }
-      };
+      const STORAGE_KEY = 'shop_expenses_simple_v1';
 
       function todayISO() {
         const d = new Date();
@@ -500,25 +249,78 @@
         const [hStr, mStr] = hhmm.split(':');
         let h = parseInt(hStr, 10);
         if (Number.isNaN(h)) return hhmm;
-        const ampm = h >= 12 ? 'PM' : 'AM';
+        const ampm = h >= 12 ? 'pm' : 'am';
         h = h % 12 || 12;
         return `${h}:${mStr} ${ampm}`;
       }
 
+      function formatHeaderDate() {
+        const d = new Date();
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const yr = String(d.getFullYear()).slice(-2);
+        const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }).toLowerCase();
+        return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${yr}, ${timeStr}`;
+      }
+
+      function formatINR(num) {
+        const n = Number(num) || 0;
+        const hasDecimals = Math.round(n * 100) % 100 !== 0;
+        const str = n.toLocaleString('en-IN', {
+          minimumFractionDigits: hasDecimals ? 2 : 0,
+          maximumFractionDigits: 2
+        });
+        return `₹ ${str} /-`;
+      }
+
+      // Indian numbering system in words (Crore, Lakh, Thousand, Hundred)
+      function numberToIndianWords(amount) {
+        const num = Math.floor(Number(amount) || 0);
+        if (num === 0) return 'Zero Rupees Only';
+
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+          'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+        function twoDigits(n) {
+          if (n < 20) return ones[n];
+          return tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : '');
+        }
+
+        function threeDigits(n) {
+          const h = Math.floor(n / 100);
+          const rem = n % 100;
+          let res = '';
+          if (h > 0) res += ones[h] + ' Hundred';
+          if (rem > 0) res += (res ? ' ' : '') + twoDigits(rem);
+          return res;
+        }
+
+        let n = num;
+        const parts = [];
+        const crore = Math.floor(n / 10000000);
+        n %= 10000000;
+        const lakh = Math.floor(n / 100000);
+        n %= 100000;
+        const thousand = Math.floor(n / 1000);
+        n %= 1000;
+
+        if (crore > 0) parts.push(twoDigits(crore) + ' Crore');
+        if (lakh > 0) parts.push(twoDigits(lakh) + ' Lakh');
+        if (thousand > 0) parts.push(twoDigits(thousand) + ' Thousand');
+        if (n > 0) parts.push(threeDigits(n));
+
+        return `Rupees ${parts.join(' ')} Only`;
+      }
+
       const DEFAULT_STATE = {
-        title: 'Shop Expenses & Spends',
-        currency: 'INR',
-        budget: 10000,
+        title: 'Shop Expenses',
         waPhone: '',
-        optIncludeItems: true,
-        optIncludeCategories: true,
-        optIncludeTimeline: true,
-        optIncludeBudget: true,
         expenses: [
-          { id: 'exp_4', desc: 'Staff Tea & Snacks', partyName: 'Sri Balaji Cafe', amount: 180, category: 'Staff & Wages', date: todayISO(), time: '11:20', paymentMode: 'Cash' },
-          { id: 'exp_3', desc: 'Shop Electricity Bill', partyName: 'APCPDCL', amount: 1150, category: 'Shop Rent & Utilities', date: todayISO(), time: '10:45', paymentMode: 'UPI' },
-          { id: 'exp_2', desc: 'Auto Freight & Unloading', partyName: 'Raju Transport', amount: 450, category: 'Transport & Delivery', date: todayISO(), time: '09:50', paymentMode: 'Cash' },
-          { id: 'exp_1', desc: 'Stock Purchase (Cool Drinks)', partyName: 'Sri Sai Distributors', amount: 2400, category: 'Stock & Purchases', date: todayISO(), time: '08:30', paymentMode: 'UPI' }
+          { id: 'e4', item: 'Staff Tea & Snacks', party: 'Sri Balaji Cafe', time: '11:20', date: todayISO(), mode: 'Cash', amount: 180 },
+          { id: 'e3', item: 'Electricity Bill', party: 'APCPDCL', time: '10:45', date: todayISO(), mode: 'UPI', amount: 1150 },
+          { id: 'e2', item: 'Auto Freight', party: 'Raju Transport', time: '09:50', date: todayISO(), mode: 'Cash', amount: 450 },
+          { id: 'e1', item: 'Cool Drinks Stock', party: 'Sri Sai Dist.', time: '08:30', date: todayISO(), mode: 'UPI', amount: 2400 }
         ]
       };
 
@@ -540,85 +342,59 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          // Ignore storage errors in restricted environments
-        }
+        } catch (e) {}
       }
 
       let state = loadState();
       let editingId = null;
-      let chartInstance = null;
       let toastTimer = null;
 
-      // DOM Refs
+      // DOM refs
       const sheetTitle = document.getElementById('sheetTitle');
-      const currencySelect = document.getElementById('currencySelect');
-      const exportCsvBtn = document.getElementById('exportCsvBtn');
-      const clearAllBtn = document.getElementById('clearAllBtn');
+      const headerDateDisplay = document.getElementById('headerDateDisplay');
+      const totalCountDisplay = document.getElementById('totalCountDisplay');
+      const modeTallyDisplay = document.getElementById('modeTallyDisplay');
+      const grandTotalDisplay = document.getElementById('grandTotalDisplay');
+      const grandTotalWords = document.getElementById('grandTotalWords');
 
-      const totalAmountDisplay = document.getElementById('totalAmountDisplay');
-      const itemCountDisplay = document.getElementById('itemCountDisplay');
-      const cashTotalDisplay = document.getElementById('cashTotalDisplay');
-      const digitalTotalDisplay = document.getElementById('digitalTotalDisplay');
-
-      const budgetCurrencySymbol = document.getElementById('budgetCurrencySymbol');
-      const budgetInput = document.getElementById('budgetInput');
-      const budgetStatusDisplay = document.getElementById('budgetStatusDisplay');
-      const budgetProgressBar = document.getElementById('budgetProgressBar');
-      const topCategoryDisplay = document.getElementById('topCategoryDisplay');
-      const topCategoryAmount = document.getElementById('topCategoryAmount');
-
-      const formHeading = document.getElementById('formHeading');
-      const cancelEditBtn = document.getElementById('cancelEditBtn');
       const expenseForm = document.getElementById('expenseForm');
-      const descInput = document.getElementById('descInput');
+      const itemInput = document.getElementById('itemInput');
       const partyInput = document.getElementById('partyInput');
+      const modeInput = document.getElementById('modeInput');
       const amountInput = document.getElementById('amountInput');
-      const categoryInput = document.getElementById('categoryInput');
-      const dateInput = document.getElementById('dateInput');
-      const timeInput = document.getElementById('timeInput');
-      const paymentModeInput = document.getElementById('paymentModeInput');
-      const submitBtnText = document.getElementById('submitBtnText');
+      const submitBtn = document.getElementById('submitBtn');
+      const expenseList = document.getElementById('expenseList');
 
-      const searchInput = document.getElementById('searchInput');
-      const filterCategorySelect = document.getElementById('filterCategorySelect');
-      const expenseListContainer = document.getElementById('expenseListContainer');
-      const categoryLegendList = document.getElementById('categoryLegendList');
-
-      const waPhoneInput = document.getElementById('waPhoneInput');
-      const optIncludeItems = document.getElementById('optIncludeItems');
-      const optIncludeCategories = document.getElementById('optIncludeCategories');
-      const optIncludeTimeline = document.getElementById('optIncludeTimeline');
-      const optIncludeBudget = document.getElementById('optIncludeBudget');
-      const waPreviewText = document.getElementById('waPreviewText');
-      const waTimeStamp = document.getElementById('waTimeStamp');
-      const waShareLink = document.getElementById('waShareLink');
+      const waShareTopLink = document.getElementById('waShareTopLink');
+      const waShareBottomLink = document.getElementById('waShareBottomLink');
       const copyWaBtn = document.getElementById('copyWaBtn');
+      const copyBottomBtn = document.getElementById('copyBottomBtn');
+      const clearAllBtn = document.getElementById('clearAllBtn');
+      const moreMenuBtn = document.getElementById('moreMenuBtn');
+      const moreMenuDropdown = document.getElementById('moreMenuDropdown');
+      const exportCsvBtn = document.getElementById('exportCsvBtn');
+      const loadSampleBtn = document.getElementById('loadSampleBtn');
+      const setWaPhoneBtn = document.getElementById('setWaPhoneBtn');
 
       const confirmModal = document.getElementById('confirmModal');
       const modalCancelBtn = document.getElementById('modalCancelBtn');
       const modalConfirmClearBtn = document.getElementById('modalConfirmClearBtn');
-      const toastEl = document.getElementById('toast');
 
-      function formatMoney(amount) {
-        const meta = CURRENCY_META[state.currency] || CURRENCY_META.INR;
-        const num = Number(amount) || 0;
-        const formatted = num.toLocaleString(meta.locale, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        });
-        return `${meta.symbol}${formatted}`;
-      }
+      const phoneModal = document.getElementById('phoneModal');
+      const waPhoneInput = document.getElementById('waPhoneInput');
+      const phoneCancelBtn = document.getElementById('phoneCancelBtn');
+      const phoneSaveBtn = document.getElementById('phoneSaveBtn');
+      const toastEl = document.getElementById('toast');
 
       function showToast(msg) {
         toastEl.textContent = msg;
-        toastEl.classList.remove('translate-y-4', 'opacity-0');
-        toastEl.classList.add('translate-y-0', 'opacity-100');
+        toastEl.classList.remove('opacity-0');
+        toastEl.classList.add('opacity-100');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
-          toastEl.classList.add('translate-y-4', 'opacity-0');
-          toastEl.classList.remove('translate-y-0', 'opacity-100');
-        }, 2200);
+          toastEl.classList.add('opacity-0');
+          toastEl.classList.remove('opacity-100');
+        }, 2000);
       }
 
       function escapeHtml(str) {
@@ -632,439 +408,110 @@
 
       function computeTotals() {
         let total = 0;
-        let cashTotal = 0;
-        let digitalTotal = 0;
-        let creditTotal = 0;
-        const byCategory = {};
-        for (const exp of state.expenses) {
-          const amt = Number(exp.amount) || 0;
+        let cash = 0;
+        let upiBank = 0;
+        let credit = 0;
+        for (const e of state.expenses) {
+          const amt = Number(e.amount) || 0;
           total += amt;
-          byCategory[exp.category] = (byCategory[exp.category] || 0) + amt;
-          const mode = exp.paymentMode || 'Cash';
-          if (mode === 'Cash') {
-            cashTotal += amt;
-          } else if (mode === 'Credit (Udhar)') {
-            creditTotal += amt;
-          } else {
-            digitalTotal += amt;
-          }
+          if (e.mode === 'Cash') cash += amt;
+          else if (e.mode === 'Credit') credit += amt;
+          else upiBank += amt;
         }
-        const sortedCategories = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
-        return { total, cashTotal, digitalTotal, creditTotal, byCategory, sortedCategories };
+        return { total, cash, upiBank, credit };
       }
 
-      function buildWhatsAppMessage(totals) {
-        const title = (state.title || 'Expense Summary').trim();
+      function buildWhatsAppText(totals) {
+        const title = (state.title || 'Shop Expenses').trim();
         const lines = [];
         lines.push(`*${title}*`);
-        lines.push(`Date: ${todayISO()}`);
+        lines.push(`Date: ${formatHeaderDate()}`);
         lines.push('');
 
-        if (state.optIncludeItems) {
-          if (state.expenses.length === 0) {
-            lines.push('_No expenses recorded yet._');
-          } else {
-            lines.push('*Items:*');
-            const ordered = [...state.expenses].sort((a, b) => {
-              const dtA = `${a.date || ''}T${a.time || '00:00'}`;
-              const dtB = `${b.date || ''}T${b.time || '00:00'}`;
-              return dtB.localeCompare(dtA);
-            });
-            ordered.forEach((exp, idx) => {
-              const cat = CATEGORY_META[exp.category] || CATEGORY_META['Other'];
-              const mode = exp.paymentMode || 'Cash';
-              lines.push(`${idx + 1}. ${cat.emoji} *${exp.desc}*: *${formatMoney(exp.amount)}* _(${mode})_`);
-              if (state.optIncludeTimeline) {
-                const details = [];
-                if (exp.partyName) details.push(`Party: ${exp.partyName}`);
-                const tStr = exp.time ? formatTime12h(exp.time) : '';
-                const dStr = exp.date || '';
-                if (dStr || tStr) details.push([dStr, tStr].filter(Boolean).join(' '));
-                if (details.length > 0) {
-                  lines.push(`   ${details.join(' • ')}`);
-                }
-              }
-            });
-          }
-          lines.push('');
-        }
-
-        if (state.optIncludeCategories && totals.sortedCategories.length > 0) {
-          lines.push('*By Category:*');
-          totals.sortedCategories.forEach(([catName, amt]) => {
-            const cat = CATEGORY_META[catName] || CATEGORY_META['Other'];
-            const pct = totals.total > 0 ? Math.round((amt / totals.total) * 100) : 0;
-            lines.push(`• ${cat.emoji} ${catName}: ${formatMoney(amt)} (${pct}%)`);
+        if (state.expenses.length === 0) {
+          lines.push('_No entries recorded._');
+        } else {
+          const ordered = [...state.expenses].sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+          ordered.forEach((e, idx) => {
+            const t = e.time ? formatTime12h(e.time) : '';
+            const partyPart = e.party ? ` | ${e.party}` : '';
+            const timePart = t ? ` | ${t}` : '';
+            lines.push(`${idx + 1}. *${e.item}*${partyPart} — *${formatINR(e.amount)}* (${e.mode}${timePart})`);
           });
-          lines.push('');
         }
 
-        lines.push(`*Total Shop Spends: ${formatMoney(totals.total)}*`);
-        const modeParts = [`Cash: ${formatMoney(totals.cashTotal)}`, `UPI/Bank: ${formatMoney(totals.digitalTotal)}`];
-        if (totals.creditTotal > 0) modeParts.push(`Credit: ${formatMoney(totals.creditTotal)}`);
-        lines.push(modeParts.join(' | '));
-        lines.push(`Entries: ${state.expenses.length}`);
-
-        if (state.optIncludeBudget && Number(state.budget) > 0) {
-          const budget = Number(state.budget);
-          const diff = budget - totals.total;
-          if (diff >= 0) {
-            lines.push(`Budget: ${formatMoney(budget)} (${formatMoney(diff)} remaining)`);
-          } else {
-            lines.push(`Budget: ${formatMoney(budget)} (Over by ${formatMoney(Math.abs(diff))})`);
-          }
-        }
-
+        lines.push('');
+        lines.push(`Cash: ${formatINR(totals.cash)} | UPI/Bank: ${formatINR(totals.upiBank)}${totals.credit > 0 ? ` | Credit: ${formatINR(totals.credit)}` : ''}`);
+        lines.push(`*Total Amount: ${formatINR(totals.total)}*`);
+        lines.push(`_${numberToIndianWords(totals.total)}_`);
         return lines.join('\n');
       }
 
-      function renderKPIs(totals) {
-        const meta = CURRENCY_META[state.currency] || CURRENCY_META.INR;
-        budgetCurrencySymbol.textContent = meta.symbol;
+      function renderAll() {
+        headerDateDisplay.textContent = formatHeaderDate();
+        const totals = computeTotals();
 
-        totalAmountDisplay.textContent = formatMoney(totals.total);
-        const count = state.expenses.length;
-        itemCountDisplay.textContent = `${count} ${count === 1 ? 'entry' : 'entries'} recorded`;
+        totalCountDisplay.textContent = String(state.expenses.length);
+        modeTallyDisplay.textContent = totals.credit > 0
+          ? `Cash ${formatINR(totals.cash)} • UPI/Bank ${formatINR(totals.upiBank)} • Credit ${formatINR(totals.credit)}`
+          : `Cash ${formatINR(totals.cash)} • UPI/Bank ${formatINR(totals.upiBank)}`;
+        grandTotalDisplay.textContent = formatINR(totals.total);
+        grandTotalWords.textContent = numberToIndianWords(totals.total);
 
-        cashTotalDisplay.textContent = `Cash: ${formatMoney(totals.cashTotal)}`;
-        digitalTotalDisplay.textContent = totals.creditTotal > 0
-          ? `UPI/Bank: ${formatMoney(totals.digitalTotal)} • Credit: ${formatMoney(totals.creditTotal)}`
-          : `UPI/Bank: ${formatMoney(totals.digitalTotal)}`;
+        const ordered = [...state.expenses].sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+        const MODE_BADGE = {
+          Cash: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          UPI: 'bg-sky-100 text-sky-800 border-sky-200',
+          Bank: 'bg-violet-100 text-violet-800 border-violet-200',
+          Credit: 'bg-amber-100 text-amber-800 border-amber-200'
+        };
 
-        const budget = Number(state.budget) || 0;
-        if (budget <= 0) {
-          budgetStatusDisplay.textContent = 'No limit set';
-          budgetStatusDisplay.className = 'mt-2 text-lg font-bold text-slate-500 tabular-nums';
-          budgetProgressBar.style.width = '0%';
-          budgetProgressBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
-        } else {
-          const pct = Math.min(100, Math.round((totals.total / budget) * 100));
-          const diff = budget - totals.total;
-          budgetProgressBar.style.width = `${pct}%`;
-          if (diff >= 0) {
-            budgetStatusDisplay.textContent = `${formatMoney(diff)} left`;
-            budgetStatusDisplay.className = 'mt-2 text-lg font-bold text-emerald-700 tabular-nums';
-            budgetProgressBar.className = pct > 85
-              ? 'h-full bg-amber-500 rounded-full transition-all duration-300'
-              : 'h-full bg-emerald-500 rounded-full transition-all duration-300';
-          } else {
-            budgetStatusDisplay.textContent = `Over by ${formatMoney(Math.abs(diff))}`;
-            budgetStatusDisplay.className = 'mt-2 text-lg font-bold text-rose-600 tabular-nums';
-            budgetProgressBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
-          }
-        }
-
-        if (totals.sortedCategories.length > 0) {
-          const [topCat, topAmt] = totals.sortedCategories[0];
-          const catMeta = CATEGORY_META[topCat] || CATEGORY_META['Other'];
-          const pct = totals.total > 0 ? Math.round((topAmt / totals.total) * 100) : 0;
-          topCategoryDisplay.textContent = `${catMeta.emoji} ${topCat}`;
-          topCategoryAmount.textContent = `${formatMoney(topAmt)} (${pct}% of total)`;
-        } else {
-          topCategoryDisplay.textContent = '—';
-          topCategoryAmount.textContent = 'Add expenses to analyze';
-        }
-      }
-
-      function renderExpenseList() {
-        const q = searchInput.value.trim().toLowerCase();
-        const catFilter = filterCategorySelect.value;
-
-        const filtered = state.expenses
-          .filter((exp) => {
-            const matchesCat = catFilter === 'ALL' || exp.category === catFilter;
-            const matchesQuery = !q ||
-              exp.desc.toLowerCase().includes(q) ||
-              (exp.partyName && exp.partyName.toLowerCase().includes(q)) ||
-              exp.category.toLowerCase().includes(q) ||
-              (exp.paymentMode && exp.paymentMode.toLowerCase().includes(q));
-            return matchesCat && matchesQuery;
-          })
-          .sort((a, b) => {
-            const dtA = `${a.date || ''}T${a.time || '00:00'}`;
-            const dtB = `${b.date || ''}T${b.time || '00:00'}`;
-            return dtB.localeCompare(dtA);
-          });
-
-        if (filtered.length === 0) {
-          expenseListContainer.innerHTML = `
-            <div class="py-10 text-center text-slate-400">
-              <p class="text-sm font-medium">${state.expenses.length === 0 ? 'No expenses added yet.' : 'No matching expenses found.'}</p>
-              ${state.expenses.length === 0 ? '<button id="loadSampleBtn" type="button" class="mt-3 text-xs font-semibold text-emerald-600 hover:text-emerald-700 underline">Load sample expenses</button>' : ''}
+        if (ordered.length === 0) {
+          expenseList.innerHTML = `
+            <div class="py-12 text-center text-slate-400 text-sm">
+              No entries yet. Add your first shop spend above.
             </div>
           `;
-          return;
-        }
-
-        expenseListContainer.innerHTML = filtered.map((exp) => {
-          const cat = CATEGORY_META[exp.category] || CATEGORY_META['Other'];
-          const timeLabel = exp.time ? formatTime12h(exp.time) : '';
-          return `
-            <div class="py-3 pl-4 ml-2 border-l-2 border-emerald-200 relative flex items-center justify-between gap-3 group" data-id="${escapeHtml(exp.id)}">
-              <span class="absolute -left-[5px] top-5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white" aria-hidden="true"></span>
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-base shrink-0" aria-hidden="true">${cat.emoji}</span>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(exp.desc)}</p>
-                    ${exp.partyName ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-100 truncate max-w-[160px]">${escapeHtml(exp.partyName)}</span>` : ''}
-                  </div>
-                  <p class="text-xs text-slate-500 truncate mt-0.5">
-                    ${escapeHtml(exp.date || todayISO())}${timeLabel ? ` • ${escapeHtml(timeLabel)}` : ''} • ${escapeHtml(exp.category)} • <span class="font-medium text-slate-700">${escapeHtml(exp.paymentMode || 'Cash')}</span>
-                  </p>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm font-bold text-slate-900 tabular-nums">${formatMoney(exp.amount)}</span>
-                <button type="button" data-action="edit" data-id="${escapeHtml(exp.id)}" aria-label="Edit ${escapeHtml(exp.desc)}" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
-                </button>
-                <button type="button" data-action="delete" data-id="${escapeHtml(exp.id)}" aria-label="Delete ${escapeHtml(exp.desc)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      function renderChart(totals) {
-        const ctx = document.getElementById('categoryChart').getContext('2d');
-        const entries = totals.sortedCategories;
-
-        if (entries.length === 0) {
-          categoryLegendList.innerHTML = `<p class="text-xs text-slate-400">No data to display yet.</p>`;
         } else {
-          categoryLegendList.innerHTML = entries.map(([catName, amt]) => {
-            const cat = CATEGORY_META[catName] || CATEGORY_META['Other'];
-            const pct = totals.total > 0 ? Math.round((amt / totals.total) * 100) : 0;
+          expenseList.innerHTML = ordered.map((e) => {
+            const mode = e.mode || 'Cash';
+            const badgeCls = MODE_BADGE[mode] || 'bg-slate-100 text-slate-700 border-slate-200';
             return `
-              <div class="flex items-center justify-between text-xs gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${cat.color}"></span>
-                  <span class="font-medium text-slate-700 truncate">${escapeHtml(catName)}</span>
+              <div class="py-2.5 px-1 grid grid-cols-12 items-center gap-1 text-sm hover:bg-indigo-50/40 transition-colors" data-id="${escapeHtml(e.id)}">
+                <button type="button" data-action="edit" data-id="${escapeHtml(e.id)}" class="col-span-6 text-left min-w-0">
+                  <div class="font-semibold text-slate-900 truncate">${escapeHtml(e.item)}</div>
+                  <div class="text-xs text-purple-600 font-medium truncate">${escapeHtml(e.party || '—')}</div>
+                </button>
+                <div class="col-span-3 text-center">
+                  <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls}">${escapeHtml(mode)}</span>
                 </div>
-                <span class="font-semibold text-slate-900 tabular-nums shrink-0">${formatMoney(amt)} (${pct}%)</span>
+                <div class="col-span-3 flex items-center justify-end gap-1.5">
+                  <span class="font-bold text-indigo-900 tabular-nums text-xs sm:text-sm">${formatINR(e.amount)}</span>
+                  <button type="button" data-action="delete" data-id="${escapeHtml(e.id)}" aria-label="Delete ${escapeHtml(e.item)}" class="text-rose-400 hover:text-rose-600 p-0.5 text-base leading-none font-bold">×</button>
+                </div>
               </div>
             `;
           }).join('');
         }
 
-        const labels = entries.length ? entries.map(([k]) => k) : ['No Expenses'];
-        const data = entries.length ? entries.map(([, v]) => v) : [1];
-        const colors = entries.length
-          ? entries.map(([k]) => (CATEGORY_META[k] || CATEGORY_META['Other']).color)
-          : ['#e2e8f0'];
-
-        if (chartInstance) {
-          chartInstance.data.labels = labels;
-          chartInstance.data.datasets[0].data = data;
-          chartInstance.data.datasets[0].backgroundColor = colors;
-          chartInstance.update();
-          return;
-        }
-
-        chartInstance = new Chart(ctx, {
-          type: 'doughnut',
-          data: {
-            labels,
-            datasets: [{
-              data,
-              backgroundColor: colors,
-              borderWidth: 2,
-              borderColor: '#ffffff'
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '66%',
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  label: (context) => {
-                    if (entries.length === 0) return 'No expenses';
-                    return ` ${context.label}: ${formatMoney(context.raw)}`;
-                  }
-                }
-              }
-            }
-          }
-        });
-      }
-
-      function renderWhatsAppPreview(totals) {
-        const msg = buildWhatsAppMessage(totals);
-        waPreviewText.textContent = msg;
-
-        const now = new Date();
-        waTimeStamp.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
+        const msg = buildWhatsAppText(totals);
         const cleanPhone = (state.waPhone || '').replace(/[^\d]/g, '');
-        const encoded = encodeURIComponent(msg);
-        waShareLink.href = cleanPhone
-          ? `https://wa.me/${cleanPhone}?text=${encoded}`
-          : `https://wa.me/?text=${encoded}`;
-      }
+        const waUrl = cleanPhone
+          ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
+          : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        waShareTopLink.href = waUrl;
+        waShareBottomLink.href = waUrl;
 
-      function renderAll() {
-        const totals = computeTotals();
-        renderKPIs(totals);
-        renderExpenseList();
-        renderChart(totals);
-        renderWhatsAppPreview(totals);
         saveState();
       }
 
-      function syncInputsFromState() {
-        sheetTitle.value = state.title || 'Daily Expenses';
-        currencySelect.value = state.currency || 'INR';
-        budgetInput.value = state.budget > 0 ? state.budget : '';
-        waPhoneInput.value = state.waPhone || '';
-        optIncludeItems.checked = Boolean(state.optIncludeItems);
-        optIncludeCategories.checked = Boolean(state.optIncludeCategories);
-        optIncludeTimeline.checked = Boolean(state.optIncludeTimeline);
-        optIncludeBudget.checked = Boolean(state.optIncludeBudget);
-        dateInput.value = todayISO();
-        timeInput.value = nowTimeHHMM();
-      }
-
-      function resetForm() {
-        editingId = null;
-        formHeading.textContent = 'Add Shop Spend';
-        submitBtnText.textContent = 'Add';
-        cancelEditBtn.classList.add('hidden');
-        expenseForm.reset();
-        dateInput.value = todayISO();
-        timeInput.value = nowTimeHHMM();
-      }
-
-      // Event Listeners
-      sheetTitle.addEventListener('input', () => {
-        state.title = sheetTitle.value;
-        renderWhatsAppPreview(computeTotals());
-        saveState();
-      });
-
-      currencySelect.addEventListener('change', () => {
-        state.currency = currencySelect.value;
-        renderAll();
-      });
-
-
-
-      budgetInput.addEventListener('input', () => {
-        const val = parseFloat(budgetInput.value);
-        state.budget = Number.isFinite(val) && val > 0 ? val : 0;
-        renderAll();
-      });
-
-      expenseForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const desc = descInput.value.trim();
-        const amount = parseFloat(amountInput.value);
-        if (!desc || !Number.isFinite(amount) || amount <= 0) {
-          showToast('Enter a valid item name and amount');
-          return;
-        }
-        const payload = {
-          desc,
-          partyName: partyInput.value.trim(),
-          amount: Math.round(amount * 100) / 100,
-          category: categoryInput.value,
-          date: dateInput.value || todayISO(),
-          time: timeInput.value || nowTimeHHMM(),
-          paymentMode: paymentModeInput.value || 'Cash'
-        };
-
-        if (editingId) {
-          const idx = state.expenses.findIndex((x) => x.id === editingId);
-          if (idx !== -1) {
-            state.expenses[idx] = { ...state.expenses[idx], ...payload };
-            showToast('Expense updated');
-          }
-        } else {
-          state.expenses.unshift({
-            id: `exp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            ...payload
-          });
-          showToast('Expense added');
-        }
-        resetForm();
-        renderAll();
-      });
-
-      cancelEditBtn.addEventListener('click', resetForm);
-
-      expenseListContainer.addEventListener('click', (e) => {
-        const loadSampleBtn = e.target.closest('#loadSampleBtn');
-        if (loadSampleBtn) {
-          state.expenses = structuredClone(DEFAULT_STATE.expenses);
-          renderAll();
-          showToast('Sample expenses loaded');
-          return;
-        }
-
-        const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
-        const id = btn.getAttribute('data-id');
-        const action = btn.getAttribute('data-action');
-
-        if (action === 'delete') {
-          state.expenses = state.expenses.filter((x) => x.id !== id);
-          if (editingId === id) resetForm();
-          renderAll();
-          showToast('Expense removed');
-        } else if (action === 'edit') {
-          const item = state.expenses.find((x) => x.id === id);
-          if (!item) return;
-          editingId = id;
-          formHeading.textContent = 'Edit Shop Spend';
-          submitBtnText.textContent = 'Save';
-          cancelEditBtn.classList.remove('hidden');
-          descInput.value = item.desc;
-          partyInput.value = item.partyName || '';
-          amountInput.value = item.amount;
-          categoryInput.value = item.category;
-          dateInput.value = item.date || todayISO();
-          timeInput.value = item.time || nowTimeHHMM();
-          paymentModeInput.value = item.paymentMode || 'Cash';
-          descInput.focus();
-        }
-      });
-
-      searchInput.addEventListener('input', renderExpenseList);
-      filterCategorySelect.addEventListener('change', renderExpenseList);
-
-      waPhoneInput.addEventListener('input', () => {
-        state.waPhone = waPhoneInput.value;
-        renderWhatsAppPreview(computeTotals());
-        saveState();
-      });
-
-      [optIncludeItems, optIncludeCategories, optIncludeTimeline, optIncludeBudget].forEach((cb) => {
-        cb.addEventListener('change', () => {
-          state.optIncludeItems = optIncludeItems.checked;
-          state.optIncludeCategories = optIncludeCategories.checked;
-          state.optIncludeTimeline = optIncludeTimeline.checked;
-          state.optIncludeBudget = optIncludeBudget.checked;
-          renderWhatsAppPreview(computeTotals());
-          saveState();
-        });
-      });
-
-      copyWaBtn.addEventListener('click', async () => {
-        const text = waPreviewText.textContent || '';
+      async function copyWhatsAppText() {
+        const text = buildWhatsAppText(computeTotals());
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(text);
           } else {
-            throw new Error('Clipboard API unavailable');
+            throw new Error('Clipboard unavailable');
           }
           showToast('Copied for WhatsApp!');
         } catch (err) {
@@ -1078,34 +525,131 @@
             document.execCommand('copy');
             showToast('Copied for WhatsApp!');
           } catch (e2) {
-            showToast('Could not copy automatically');
+            showToast('Copy failed');
           }
           document.body.removeChild(ta);
         }
+      }
+
+      function resetForm() {
+        editingId = null;
+        expenseForm.reset();
+        modeInput.value = 'Cash';
+        submitBtn.textContent = '+ Add';
+      }
+
+      // Listeners
+      sheetTitle.value = state.title || 'Shop Expenses';
+
+      sheetTitle.addEventListener('input', () => {
+        state.title = sheetTitle.value;
+        renderAll();
+      });
+
+      expenseForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const item = itemInput.value.trim();
+        const amount = parseFloat(amountInput.value);
+        if (!item || !Number.isFinite(amount) || amount <= 0) {
+          showToast('Enter Item Name and Amount');
+          return;
+        }
+        const entry = {
+          item,
+          party: partyInput.value.trim(),
+          time: nowTimeHHMM(),
+          date: todayISO(),
+          mode: modeInput.value || 'Cash',
+          amount: Math.round(amount * 100) / 100
+        };
+
+        if (editingId) {
+          const idx = state.expenses.findIndex((x) => x.id === editingId);
+          if (idx !== -1) {
+            state.expenses[idx] = { ...state.expenses[idx], ...entry };
+            showToast('Updated');
+          }
+        } else {
+          state.expenses.unshift({
+            id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            ...entry
+          });
+          showToast('Added');
+        }
+        resetForm();
+        renderAll();
+      });
+
+      expenseList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action');
+        if (action === 'delete') {
+          state.expenses = state.expenses.filter((x) => x.id !== id);
+          if (editingId === id) resetForm();
+          renderAll();
+          showToast('Removed');
+        } else if (action === 'edit') {
+          const found = state.expenses.find((x) => x.id === id);
+          if (!found) return;
+          editingId = id;
+          itemInput.value = found.item;
+          partyInput.value = found.party || '';
+          modeInput.value = found.mode || 'Cash';
+          amountInput.value = found.amount;
+          submitBtn.textContent = 'Save';
+          itemInput.focus();
+        }
+      });
+
+      copyWaBtn.addEventListener('click', copyWhatsAppText);
+      copyBottomBtn.addEventListener('click', copyWhatsAppText);
+
+      clearAllBtn.addEventListener('click', () => confirmModal.classList.remove('hidden'));
+      modalCancelBtn.addEventListener('click', () => confirmModal.classList.add('hidden'));
+      modalConfirmClearBtn.addEventListener('click', () => {
+        state.expenses = [];
+        resetForm();
+        confirmModal.classList.add('hidden');
+        renderAll();
+        showToast('Cleared');
+      });
+
+      moreMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        moreMenuDropdown.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => moreMenuDropdown.classList.add('hidden'));
+
+      loadSampleBtn.addEventListener('click', () => {
+        state.expenses = structuredClone(DEFAULT_STATE.expenses);
+        moreMenuDropdown.classList.add('hidden');
+        renderAll();
+        showToast('Sample loaded');
       });
 
       exportCsvBtn.addEventListener('click', () => {
+        moreMenuDropdown.classList.add('hidden');
         if (state.expenses.length === 0) {
-          showToast('No expenses to export');
+          showToast('No entries to export');
           return;
         }
-        const headers = ['Date', 'Time', 'Party Name', 'Item Name', 'Category', 'Payment Mode', 'Amount', 'Currency'];
+        const headers = ['Date', 'Time', 'Item Name', 'Party Name', 'Mode', 'Amount'];
         const rows = state.expenses.map((e) => [
           e.date || todayISO(),
           e.time || '',
-          `"${String(e.partyName || '').replace(/"/g, '""')}"`,
-          `"${String(e.desc).replace(/"/g, '""')}"`,
-          `"${String(e.category).replace(/"/g, '""')}"`,
-          `"${String(e.paymentMode || 'Cash').replace(/"/g, '""')}"`,
-          e.amount,
-          state.currency
+          `"${String(e.item).replace(/"/g, '""')}"`,
+          `"${String(e.party || '').replace(/"/g, '""')}"`,
+          e.mode || 'Cash',
+          e.amount
         ]);
         const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${(state.title || 'expenses').toLowerCase().replace(/[^a-z0-9]+/g, '_')}.csv`;
+        a.download = 'shop_expenses.csv';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -1113,30 +657,19 @@
         showToast('CSV exported');
       });
 
-      clearAllBtn.addEventListener('click', () => {
-        confirmModal.classList.remove('hidden');
+      setWaPhoneBtn.addEventListener('click', () => {
+        moreMenuDropdown.classList.add('hidden');
+        waPhoneInput.value = state.waPhone || '';
+        phoneModal.classList.remove('hidden');
       });
-
-      modalCancelBtn.addEventListener('click', () => {
-        confirmModal.classList.add('hidden');
-      });
-
-      modalConfirmClearBtn.addEventListener('click', () => {
-        state.expenses = [];
-        resetForm();
-        confirmModal.classList.add('hidden');
+      phoneCancelBtn.addEventListener('click', () => phoneModal.classList.add('hidden'));
+      phoneSaveBtn.addEventListener('click', () => {
+        state.waPhone = waPhoneInput.value.trim();
+        phoneModal.classList.add('hidden');
         renderAll();
-        showToast('All expenses cleared');
+        showToast('WhatsApp number saved');
       });
 
-      confirmModal.addEventListener('click', (e) => {
-        if (e.target === confirmModal) {
-          confirmModal.classList.add('hidden');
-        }
-      });
-
-      // Init
-      syncInputsFromState();
       renderAll();
     })();
   </script>
